@@ -1,0 +1,6 @@
+file,invoice_id,category,percent,taxable,vat
+cii-consulting.xml,RE-2026-77,S,19,760.00,144.40
+ubl-office-supplies.xml,NB-2026-0412,S,19,103.97,19.75
+ubl-office-supplies.xml,NB-2026-0412,S,7,11.00,0.77
+ubl-typos.xml,NB-2026-0413,S,19,103.97,19.75
+ubl-typos.xml,NB-2026-0413,S,7,11.00,0.70

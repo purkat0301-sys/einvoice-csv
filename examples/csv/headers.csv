@@ -1,0 +1,4 @@
+file,syntax,invoice_id,kind,type_code,issue_date,due_date,currency,seller,seller_vat,buyer,buyer_vat,buyer_reference,iban,payment_terms,lines_net,allowances,charges,net_total,vat_total,gross_total,prepaid,rounding,payable,line_count
+cii-consulting.xml,cii,RE-2026-77,Invoice,380,2026-11-10,2026-12-10,EUR,Fennel & Gray Beratung,DE822222222,Stadtwerke Oberhain,,04011000-12345-34,DE00000000000000000001,,760.00,,,760.00,144.40,904.40,200.00,,704.40,1
+ubl-office-supplies.xml,ubl,NB-2026-0412,Invoice,380,2026-11-02,2026-12-02,EUR,Nordlicht Bürobedarf GmbH,DE811111111,Kestrel Studio,,PO-2291,DE00000000000000000000,30 days net,124.97,10.00,,114.97,20.52,135.49,,,135.49,3
+ubl-typos.xml,ubl,NB-2026-0413,Invoice,380,2026-11-02,2026-12-02,EUR,Nordlicht Bürobedarf GmbH,DE811111111,Kestrel Studio,,PO-2291,DE00000000000000000000,30 days net,124.97,10.00,,114.97,20.52,135.49,,,135.94,3

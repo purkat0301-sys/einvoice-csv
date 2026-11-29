@@ -1,0 +1,8 @@
+file,invoice_id,line_id,name,quantity,unit,price,base_quantity,net,vat_category,vat_percent
+cii-consulting.xml,RE-2026-77,1,"Consulting, hours",8,HUR,95.00,,760.00,S,19
+ubl-office-supplies.xml,NB-2026-0412,1,"A4 paper, 500 sheets",12,C62,4.50,,54.00,S,19
+ubl-office-supplies.xml,NB-2026-0412,2,Toner cartridge,3,C62,19.99,,59.97,S,19
+ubl-office-supplies.xml,NB-2026-0412,3,Coffee beans 250 g,5,C62,2.20,,11.00,S,7
+ubl-typos.xml,NB-2026-0413,1,"A4 paper, 500 sheets",12,C62,4.50,,54.00,S,19
+ubl-typos.xml,NB-2026-0413,2,Toner cartridge,3,C62,19.99,,59.79,S,19
+ubl-typos.xml,NB-2026-0413,3,Coffee beans 250 g,5,C62,2.20,,11.00,S,7

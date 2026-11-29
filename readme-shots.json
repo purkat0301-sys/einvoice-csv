@@ -1,0 +1,5 @@
+{
+  "shots": [
+    {"output": "docs/check.svg", "command": ["einvoice-csv", "check", "examples/ubl-office-supplies.xml", "examples/cii-consulting.xml", "examples/ubl-typos.xml"], "expect_exit": 1, "cols": 150}
+  ]
+}
