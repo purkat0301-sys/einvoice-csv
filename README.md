@@ -66,6 +66,10 @@ DOCTYPE and entity declarations are refused, files over 50 MB are refused, and a
 - The official validators (KoSIT validator, Peppol Schematron) check far more than this; they need Java or an XSLT 2 engine and give XML reports, not CSV. Not run here.
 - A GitHub search on 2026-11-29 found converters and viewers for single syntaxes and several PDF-extraction tools; I did not run any of them and make no claim about them.
 
+## Prefer a ready-made spreadsheet?
+
+Once your invoices are in CSV, the paid *Invoice & Payment Reconciliation Workbook* matches them against bank payments and tracks what is overdue: [purkat.gumroad.com/l/bxrtlz](https://purkat.gumroad.com/l/bxrtlz) ($5.99). It was built and tested in LibreOffice and has not yet been opened in real Excel or Google Sheets; it uses `MAXIFS` (needs Excel 2019/365 or LibreOffice). This tool is free and complete without it.
+
 ## Develop
 
 ```bash
