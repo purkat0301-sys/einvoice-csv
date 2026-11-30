@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "einvoice-csv"
-version = "0.1.0"
+version = "0.2.0"
 description = "Read UBL and UN/CEFACT CII e-invoices (Peppol, XRechnung, Factur-X XML) into header and line CSV files, and re-check the totals with the EN 16931 arithmetic rules. Zero dependencies."
 readme = "README.md"
 license = { file = "LICENSE" }

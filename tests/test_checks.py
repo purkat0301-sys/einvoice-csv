@@ -74,7 +74,7 @@ def test_br_co_17_official_tolerance_and_exact():
     assert "BR-CO-17" in codes(xml, exact=True)
     # exactly 1.00 away is refused for UBL
     xml = ubl(vat="6.00", gross="26.00", payable="26.00")
-    assert codes(xml) == ["BR-CO-17"]
+    assert codes(xml) == ["BR-CO-17", "BR-S-09"]  # BR-S-09 is the same check for category S
 
 
 def test_br_co_17_cii_allows_exactly_one():
@@ -84,8 +84,9 @@ def test_br_co_17_cii_allows_exactly_one():
 
 
 def test_br_co_17_zero_rate_needs_zero_vat():
-    assert codes(ubl(pct="0", vat="0", gross="20", payable="20")) == []
-    assert "BR-CO-17" in codes(ubl(pct="0", vat="3", gross="23", payable="23"))
+    # category S with a 0 rate also breaks BR-S-05, so the VAT category rules are switched off here
+    assert codes(ubl(pct="0", vat="0", gross="20", payable="20"), vat_categories=False) == []
+    assert "BR-CO-17" in codes(ubl(pct="0", vat="3", gross="23", payable="23"), vat_categories=False)
 
 
 def test_br_co_17_negative_rounds_half_up_away_from_zero():

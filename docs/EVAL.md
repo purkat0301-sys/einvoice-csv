@@ -56,9 +56,33 @@ Two deliberate bugs, each reverted afterwards:
 - BR-CO-13 with the sign of the charges flipped: 8 of 124 labelled checks were then wrong (part 1). Part 3 on the 34 plain examples still caught 136 of 136, because it moves a declared total and never exercises the formula's sign: part 3 cannot catch this kind of bug, part 1 does.
 - BR-CO-17 rounding toward zero instead of half up: 2 of 124 wrong.
 
+## 4. VAT categories: BR-S, BR-Z, BR-E (added 2026-11-30, version 0.2.0)
+
+`python eval/run_eval.py vat --corpus DIR --split dev|holdout`. Same EN 16931 test suite, same kind of labels (`<success>` / `<error>` per case, written by the maintainers). The rules were written from the rule texts. The split was fixed before the first run:
+
+- **dev**: `test/Invoice-unit-UBL/BR-[SZE]-*.xml`, used while writing the rules.
+- **holdout**: `test/CreditNote-unit-UBL/BR-[SZE]-*.xml` and `test/cii/BR-[SZE]-*.xml`, run once after the rules were final. (The CII folder has no files for these rules, so the holdout is the UBL credit note cases only.)
+
+```
+split: dev (Invoice-unit-UBL); files: 32
+BR-E-*  labelled checks   59  correct   59
+BR-S-*  labelled checks   68  correct   68
+BR-Z-*  labelled checks   59  correct   59
+labelled checks: 186; correct: 186; wrong: 0
+
+split: holdout (CreditNote-unit-UBL, cii); files: 2
+BR-E-*  labelled checks    9  correct    9
+BR-S-*  labelled checks    4  correct    4
+labelled checks: 13; correct: 13; wrong: 0
+```
+
+The first dev run was 184 of 186. Both misses (BR-E-01 and BR-Z-01, "exactly one breakdown") were cases with two `TaxTotal` elements that each carry a breakdown of the category; the reader only looked at one `TaxTotal`. Breakdowns are now counted across all of them. The holdout is small (13 checks, 2 files), so it is a sanity check, not a strong estimate.
+
+The 110 valid sample invoices of section 2 were run again with these rules on: 95 of them use category S, 20 use E and 5 use Z, and none has a BR-S, BR-Z or BR-E finding (the samples line above counts them as base-rule findings). The BR-CO and R120 results in section 1 did not change (124 of 124).
+
 ## What this does not show
 
-- Only the arithmetic rules were measured. Code lists, mandatory fields, VAT category logic (BR-S, BR-AE, ...) and identifiers are not checked.
+- Only the arithmetic rules and the S, Z and E VAT category rules were measured. Code lists, mandatory fields, the other VAT categories (BR-AE, BR-K, BR-G, BR-O, BR-IC, ...) and identifiers are not checked.
 - The unit cases are fragments. The reader skips a rule when the amounts it compares are missing, so a document with a missing total is not flagged by that rule.
 - UBL and CII only. EDIFACT, Factur-X PDFs (the XML must be extracted first) and national formats are not read.
 - No claim of agreement with any other tool: the official Schematron validators were not run here.

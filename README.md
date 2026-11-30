@@ -41,6 +41,8 @@ einvoice-csv check --rules x               # list the rules
 
 BR-CO-10 to BR-CO-17 of EN 16931, named as in the standard: sum of lines, document allowances and charges, total without VAT, total VAT, total with VAT, amount due (prepaid and rounding), and VAT per category. Plus the Peppol line-amount rule (quantity x price / base quantity, less allowances, plus charges), which you can switch off with `--skip-lines`. Money is `Decimal` throughout.
 
+New in 0.2.0: the VAT category rules for **Standard rated (BR-S-01..10), Zero rated (BR-Z-01..10) and Exempt (BR-E-01..10)**: a matching VAT breakdown, a seller VAT or tax id, the right rate on lines, allowances and charges, the taxable amount per category (and per rate for S), the VAT amount, and the exemption reason (required for E, forbidden for S and Z). `--skip-vat-categories` turns them off; `einvoice-csv check --rules` lists every rule.
+
 By default the VAT and line checks allow what the published validators allow (VAT within one currency unit, lines within 0.02), because that is what "valid" means to a receiving system. `--exact` asks for the cent-exact value, which is what a bookkeeper may want. `--tolerance 0.01` loosens the other rules.
 
 DOCTYPE and entity declarations are refused, files over 50 MB are refused, and a file that cannot be read gives exit code 2 without stopping the others.
@@ -52,11 +54,12 @@ DOCTYPE and entity declarations are refused, files over 50 MB are refused, and a
 - **124 labelled cases** (EN 16931 unit tests for BR-CO-10 to BR-CO-17, UBL invoice and credit note and CII, plus the Peppol line-amount tests): **124 right**, after fixing five misses the first run showed (107 of 112). That includes a real bug (a falsy XML element that lost line quantities); EVAL.md lists all of it. It is not a first-try score.
 - **110 official sample invoices** (EN 16931 examples, 66 KoSIT XRechnung cases, Peppol examples): no finding for BR-CO-10 to BR-CO-17. The line-amount rule flags 15 of the 34 plain EN 16931 examples, which are not Peppol samples; I did not check each of them by hand.
 - 440 of 440 totals moved by 0.05 were caught (my own labels; shows the checks are not blind).
-- 42 unit tests, on Python 3.10 to 3.13.
+- **VAT categories (BR-S, BR-Z, BR-E)**: 186 labelled cases from the UBL invoice unit tests were used while writing the rules (186 right after one fix: breakdowns must be counted across every `TaxTotal`). The **held-out** UBL credit note cases, run once afterwards: **13 of 13 right**. The same 110 sample invoices (95 use S, 20 E, 5 Z) have no finding for these rules. The CII test folder has no cases for these rules, so CII is covered only by the samples.
+- 54 unit tests, on Python 3.10 to 3.13.
 
 ## Limits
 
-- Arithmetic only. It is not a validator: code lists, mandatory fields, VAT category rules and identifiers are not checked. Use KoSIT's validator or a Peppol access point for that.
+- Arithmetic and the S, Z and E VAT category rules only. It is not a validator: code lists, mandatory fields, the other VAT categories (AE, K, G, O, L, M) and identifiers are not checked. Use KoSIT's validator or a Peppol access point for that.
 - UBL 2.1 Invoice and CreditNote, and CII. No EDIFACT; for Factur-X or ZUGFeRD, extract the XML from the PDF first.
 - A rule is skipped when the amounts it compares are missing, so a document without a total is not flagged for it.
 - Line allowances and charges are read as amounts; percentage-based ones are not recomputed.

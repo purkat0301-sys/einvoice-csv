@@ -3,6 +3,7 @@
   python eval/run_eval.py unit    --corpus DIR   per-case labels from the EN 16931 validation artefacts' own test suite
   python eval/run_eval.py samples --corpus DIR   official sample invoices that are meant to be valid: nothing may be flagged
   python eval/run_eval.py mutate  --corpus DIR   (own labels) move a total of a valid sample by 0.05: the matching rule must fire
+  python eval/run_eval.py vat     --corpus DIR   per-case labels for BR-S, BR-Z and BR-E (VAT categories) from the same test suite
 
 DIR is a checkout of https://github.com/ConnectingEurope/eInvoicing-EN16931 (EUPL-1.2), kept outside this repository.
 The test files are NOT copied here. Every case carries <success>RULE</success> (the rule must hold) or
@@ -88,6 +89,43 @@ def unit(corpus: Path, peppol: Path | None) -> int:
     return 1 if wrong else 0
 
 
+VAT_DIRS = {"dev": ["Invoice-unit-UBL"], "holdout": ["CreditNote-unit-UBL", "cii"]}
+
+
+def vat(corpus: Path, split: str) -> int:
+    """Grade BR-S-*, BR-Z-* and BR-E-* on the maintainers' unit cases.
+
+    "dev" (UBL invoices) was used while writing the rules; "holdout" (UBL credit notes and CII) was run once after."""
+    files = sorted(p for d in VAT_DIRS[split] for p in (corpus / "test" / d).glob("BR-[SZE]-*.xml"))
+    per = Counter()
+    ok_per = Counter()
+    wrong: list[str] = []
+    for f in files:
+        for cid, labels, el in cases(f):
+            try:
+                inv = from_element(el)
+            except ReadError as exc:
+                wrong.append(f"{cid}: unreadable ({exc})")
+                continue
+            fired = {x.code for x in check(inv)}
+            for rule, expect in labels.items():
+                if not rule.startswith(("BR-S-", "BR-Z-", "BR-E-")):
+                    continue
+                family = rule[:4]
+                per[family] += 1
+                if (rule in fired) == expect:
+                    ok_per[family] += 1
+                else:
+                    wrong.append(f"{cid}: {rule} {'should fire, did not' if expect else 'should hold, was flagged'}")
+    print(f"split: {split} ({', '.join(VAT_DIRS[split])}); files: {len(files)}")
+    for fam in sorted(per):
+        print(f"{fam}-*  labelled checks {per[fam]:>4}  correct {ok_per[fam]:>4}")
+    print(f"labelled checks: {sum(per.values())}; correct: {sum(ok_per.values())}; wrong: {len(wrong)}")
+    for w in wrong:
+        print("  " + w)
+    return 1 if wrong else 0
+
+
 def samples(corpus: Path, extra: list[Path]) -> int:
     """Base rules (BR-CO-*) are graded on every sample. The line rule is a Peppol rule, so it is graded only on
     the Peppol / XRechnung samples (--extra); on the plain EN 16931 examples it is listed but not graded."""
@@ -163,13 +201,16 @@ def mutate(corpus: Path, extra: list[Path]) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["unit", "samples", "mutate"])
+    ap.add_argument("what", choices=["unit", "samples", "mutate", "vat"])
+    ap.add_argument("--split", choices=["dev", "holdout"], default="holdout", help="vat only")
     ap.add_argument("--corpus", required=True, type=Path)
     ap.add_argument("--peppol", type=Path, help="checkout of OpenPEPPOL/peppol-bis-invoice-3 (unit tests for the line amount rule)")
     ap.add_argument("--extra", type=Path, action="append", default=[], help="more folders of valid sample XML (samples only)")
     a = ap.parse_args()
     if a.what == "unit":
         return unit(a.corpus, a.peppol)
+    if a.what == "vat":
+        return vat(a.corpus, a.split)
     return samples(a.corpus, a.extra) if a.what == "samples" else mutate(a.corpus, a.extra)
 
 

@@ -47,7 +47,7 @@ def _tol(s: str) -> Decimal:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="einvoice-csv", description="Read UBL / CII e-invoices into CSV and re-check their totals (EN 16931 BR-CO-10..17).")
+    ap = argparse.ArgumentParser(prog="einvoice-csv", description="Read UBL / CII e-invoices into CSV and re-check their totals (EN 16931 BR-CO-10..17) and VAT categories (BR-S, BR-Z, BR-E).")
     ap.add_argument("--version", action="version", version=f"einvoice-csv {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("convert", help="write headers.csv, lines.csv and vat.csv")
@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--tolerance", type=_tol, default=Decimal(0), help="allowed absolute difference (default 0)")
     k.add_argument("--exact", action="store_true", help="cent-exact VAT and line amounts instead of the validators' allowance (VAT within 1.00, lines within 0.02)")
     k.add_argument("--skip-lines", action="store_true", help="skip the per-line amount check (Peppol R120, not part of the base EN 16931 rules)")
+    k.add_argument("--skip-vat-categories", action="store_true", help="skip the BR-S, BR-Z and BR-E VAT category rules")
     k.add_argument("--rules", action="store_true", help="print the rules and exit")
     args = ap.parse_args(argv)
 
@@ -79,7 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if bad else 0
     flagged = 0
     for name, inv in loaded:
-        findings = check(inv, args.tolerance, exact=args.exact, line_amounts=not args.skip_lines)
+        findings = check(inv, args.tolerance, exact=args.exact, line_amounts=not args.skip_lines,
+                         vat_categories=not args.skip_vat_categories)
         for p in inv.problems:
             print(f"{name}: warning: {p}")
         if findings:
