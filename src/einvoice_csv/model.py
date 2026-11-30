@@ -13,6 +13,8 @@ class Charge:
     base: Decimal | None = None
     percent: Decimal | None = None
     reason: str = ""
+    vat_category: str = ""                 # BT-95 / BT-102
+    vat_percent: Decimal | None = None     # BT-96 / BT-103
 
 
 @dataclass
@@ -21,6 +23,8 @@ class VatBreakdown:
     percent: Decimal | None = None
     taxable: Decimal | None = None
     tax: Decimal | None = None
+    exemption_reason: str = ""       # BT-120
+    exemption_code: str = ""         # BT-121
 
 
 @dataclass
@@ -61,6 +65,8 @@ class Invoice:
     currency: str = ""
     seller: str = ""
     seller_vat: str = ""
+    seller_tax_registration: str = ""   # BT-32
+    seller_tax_representative_vat: str = ""  # BT-63
     buyer: str = ""
     buyer_vat: str = ""
     buyer_reference: str = ""
@@ -69,6 +75,7 @@ class Invoice:
     totals: Totals = field(default_factory=Totals)
     doc_charges: list[Charge] = field(default_factory=list)
     vat: list[VatBreakdown] = field(default_factory=list)
+    vat_categories_all: list[str] = field(default_factory=list)  # BT-118 of every VAT breakdown, in every UBL TaxTotal
     tax_totals: list[tuple[Decimal | None, str]] = field(default_factory=list)  # every BT-110 style total with its currency
     lines: list[Line] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # values that could not be read

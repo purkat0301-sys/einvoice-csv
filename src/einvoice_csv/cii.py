@@ -24,9 +24,19 @@ def _vat_id(party: ET.Element | None) -> str:
     return ""
 
 
+def _tax_id(party: ET.Element | None, scheme: str) -> str:
+    for reg in kids(party, "SpecifiedTaxRegistration"):
+        i = kid(reg, "ID")
+        if i is not None and attr(i, "schemeID") == scheme:
+            return (i.text or "").strip()
+    return ""
+
+
 def _charge(el: ET.Element, p: list[str]) -> Charge:
     flag = text(el, "ChargeIndicator", "Indicator").lower()
-    return Charge(flag == "true", dec(kid(el, "ActualAmount"), p, "ActualAmount"), dec(kid(el, "BasisAmount"), p), dec(kid(el, "CalculationPercent"), p), text(el, "Reason"))
+    tax = kid(el, "CategoryTradeTax")
+    return Charge(flag == "true", dec(kid(el, "ActualAmount"), p, "ActualAmount"), dec(kid(el, "BasisAmount"), p), dec(kid(el, "CalculationPercent"), p), text(el, "Reason"),
+                  text(tax, "CategoryCode"), dec(kid(tax, "RateApplicablePercent"), p))
 
 
 def read(root: ET.Element) -> Invoice:
@@ -42,6 +52,8 @@ def read(root: ET.Element) -> Invoice:
     seller, buyer = kid(agree, "SellerTradeParty"), kid(agree, "BuyerTradeParty")
     inv.seller, inv.seller_vat = text(seller, "Name"), _vat_id(seller)
     inv.buyer, inv.buyer_vat = text(buyer, "Name"), _vat_id(buyer)
+    inv.seller_tax_registration = _tax_id(seller, "FC")
+    inv.seller_tax_representative_vat = _tax_id(kid(agree, "SellerTaxRepresentativeTradeParty"), "VA")
     inv.buyer_reference = text(agree, "BuyerReference")
     inv.currency = text(settle, "InvoiceCurrencyCode")
     inv.iban = text(settle, "SpecifiedTradeSettlementPaymentMeans", "PayeePartyCreditorFinancialAccount", "IBANID")
@@ -51,7 +63,8 @@ def read(root: ET.Element) -> Invoice:
     for ac in kids(settle, "SpecifiedTradeAllowanceCharge"):
         inv.doc_charges.append(_charge(ac, p))
     for t in kids(settle, "ApplicableTradeTax"):
-        inv.vat.append(VatBreakdown(text(t, "CategoryCode"), dec(kid(t, "RateApplicablePercent"), p), dec(kid(t, "BasisAmount"), p, "BasisAmount"), dec(kid(t, "CalculatedAmount"), p, "CalculatedAmount")))
+        inv.vat.append(VatBreakdown(text(t, "CategoryCode"), dec(kid(t, "RateApplicablePercent"), p), dec(kid(t, "BasisAmount"), p, "BasisAmount"),
+                                    dec(kid(t, "CalculatedAmount"), p, "CalculatedAmount"), text(t, "ExemptionReason"), text(t, "ExemptionReasonCode")))
     ms = kid(settle, "SpecifiedTradeSettlementHeaderMonetarySummation")
     cur = inv.currency
     for t in kids(ms, "TaxTotalAmount"):

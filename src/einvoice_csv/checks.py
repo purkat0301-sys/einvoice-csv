@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
 from .model import Invoice
+from .vat import RULES as VAT_RULES
+from .vat import check_vat_categories
 
 ZERO = Decimal(0)
 CENT = Decimal("0.01")
@@ -26,6 +28,7 @@ RULES = {
     "BR-CO-17": "VAT category amount (BT-117) must equal taxable amount x rate / 100, rounded to cents",
     "LINE-AMOUNT": "(Peppol R120) Line net amount (BT-131) must equal quantity x price / base quantity - allowances + charges, rounded to cents",
 }
+RULES.update(VAT_RULES)
 
 
 @dataclass(frozen=True)
@@ -39,7 +42,8 @@ def q2(x: Decimal) -> Decimal:
     return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def check(inv: Invoice, tolerance: Decimal = ZERO, exact: bool = False, line_amounts: bool = True) -> list[Finding]:
+def check(inv: Invoice, tolerance: Decimal = ZERO, exact: bool = False, line_amounts: bool = True,
+          vat_categories: bool = True) -> list[Finding]:
     """Run the rules.
 
     ``tolerance`` is an absolute allowance for every comparison. BR-CO-17 additionally follows the way the
@@ -135,4 +139,6 @@ def check(inv: Invoice, tolerance: Decimal = ZERO, exact: bool = False, line_amo
         gap = abs(ln.net - e)
         if gap > (tolerance if exact else max(tolerance, LINE_SLACK)):
             report("LINE-AMOUNT", ln.net, e, f"line {ln.id}")
+    if vat_categories:
+        out += [Finding(code, msg, where) for code, msg, where in check_vat_categories(inv, tolerance, exact)]
     return out

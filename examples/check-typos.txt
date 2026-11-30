@@ -2,3 +2,4 @@ ubl-typos.xml: BR-CO-10: Sum of invoice line net amounts (BT-106) must equal the
 ubl-typos.xml: BR-CO-14: Total VAT amount (BT-110) must equal the sum of the VAT category amounts: declared 20.52, recomputed 20.45
 ubl-typos.xml: BR-CO-16: Amount due (BT-115) must equal total with VAT - prepaid + rounding: declared 135.94, recomputed 135.49
 ubl-typos.xml: LINE-AMOUNT line 2: (Peppol R120) Line net amount (BT-131) must equal quantity x price / base quantity - allowances + charges, rounded to cents: declared 59.79, recomputed 59.97
+ubl-typos.xml: BR-S-08 vat[1]: (Standard rated) the S taxable amount (BT-116) must equal the S line net amounts + charges - allowances with the same rate: declared 103.97, recomputed 103.79
